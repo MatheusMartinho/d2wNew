@@ -1,5 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Menu, ArrowRight, Check, Copy as CopyIcon, ChevronRight } from "lucide-react";
+import bgDatacenter from "./assets/cards/datacenter.png";
+import bgOutdoor    from "./assets/cards/outdoor.png";
+import bgRedes      from "./assets/cards/redes.png";
+import bgAcess      from "./assets/cards/acessorios.png";
 
 /**
  * D2W — Landing Samsung/Origin (single-file, sem shadcn externo)
@@ -36,11 +40,9 @@ const navigationLinks = [
 ];
 
 // Logo component
-function Logo() {
-  return (
-    <div className="font-semibold tracking-tight text-lg">
-      D2W
-    </div>
+ function Logo() {
+ return (
+ <div className="font-semibold tracking-tight text-lg"><img src='/d2w.png' alt='D2W Logo' className='h-[150px] w-auto' /></div>
   );
 }
 
@@ -385,19 +387,18 @@ function HeroMain({ onConfig }: { onConfig: () => void }) {
         </div>
 
         <div className="md:col-span-5">
-          <div
-            className={cx(
-              "rounded-2xl overflow-hidden aspect-[16/10] relative flex items-center justify-center text-sm",
+ <img
+ src="/Ice_Titan.png" // Caminho para a imagem
+ alt='Imagem do produto'
+ className={cx(
+ "rounded-2xl overflow-hidden aspect-[10/10] w-[520px] h-[596px] object-cover", // Classes para ajuste e cobertura
               TOKENS.card,
-              ORIGIN.cardLight,
-              ORIGIN.ringLight
-            )}
-          >
-            <div className="w-10/12 h-12 rounded-full bg-slate-200" />
-            <div className="absolute bottom-4 right-4 text-xs opacity-60 flex items-center gap-1">
-              Imagem produto (placeholder) <ChevronRight className="h-3 w-3" />
-            </div>
-          </div>
+              // ORIGINAL: ORIGIN.cardLight,
+ ORIGIN.ringLight,
+ ORIGIN.shadow, // Adicionado para sombra
+ ORIGIN.lift // Adicionado para movimento no hover
+ )}
+ />
         </div>
       </div>
     </section>
@@ -453,6 +454,14 @@ function ProductTabs({ onConfig, onPdf }: { onConfig: () => void; onPdf: () => v
 }
 
 function ConfiguratorPromo({ onClick }: { onClick: () => void }) {
+  // mapeia título -> imagem
+  const CARD_BG: Record<string, { src: string; alt: string }> = {
+    Datacenter: { src: bgDatacenter, alt: "Rack 19” para datacenter" },
+    Outdoor:    { src: bgOutdoor,    alt: "Gabinete outdoor IP55" },
+    Redes:      { src: bgRedes,      alt: "Patch panel e cabeamento" },
+    Acessórios: { src: bgAcess,      alt: "Acessórios de rack" },
+  };
+
   return (
     <section id="configurar" className="py-20 border-t border-black/10">
       <div className="mx-auto max-w-6xl px-6 grid md:grid-cols-2 gap-10 items-center">
@@ -463,28 +472,51 @@ function ConfiguratorPromo({ onClick }: { onClick: () => void }) {
           </p>
           <div className="mt-6 flex gap-3">
             <Button onClick={onClick}>Começar configuração</Button>
-            <Button href="#tabs" variant="outline">
-              Ver aplicações
-            </Button>
+            <Button href="#tabs" variant="outline">Ver aplicações</Button>
           </div>
         </div>
+
         <Card>
           <CardContent className="pt-6">
             <div className="grid gap-3 md:grid-cols-2">
               {[
-                { k: 'Datacenter', d: 'Racks 19" com PDU 0U e organização.' },
-                { k: "Outdoor", d: "Gabinetes IP55 para campo e telecom." },
-                { k: "Redes", d: "Distribuição, patch panels e cabeamento." },
+                { k: "Datacenter", d: 'Racks 19" com PDU 0U e organização.' },
+                { k: "Outdoor",    d: "Gabinetes IP55 para campo e telecom." },
+                { k: "Redes",      d: "Distribuição, patch panels e cabeamento." },
                 { k: "Acessórios", d: "Bandejas, ventilação, fechaduras." },
-              ].map((it) => (
-                <Card key={it.k} className="transition-transform duration-300 hover:-translate-y-0.5">
-                  <CardHeader className="pb-2 flex flex-row items-center justify-between">
-                    <CardTitle className="text-base font-medium">{it.k}</CardTitle>
-                    <ArrowRight className="h-4 w-4 opacity-60" />
-                  </CardHeader>
-                  <CardContent className="pt-0 text-sm opacity-70">{it.d}</CardContent>
-                </Card>
-              ))}
+              ].map((it) => {
+                const bg = CARD_BG[it.k];
+                return (
+                  <div
+                    key={it.k}
+                    className="relative overflow-hidden rounded-2xl border border-slate-200 ring-1 ring-black/5 shadow-sm"
+                  >
+                    {/* fundo com backgroundImage */}
+                    {bg?.src && (
+                      <>
+                        <div
+                          aria-hidden="true"
+                          className="absolute inset-0 bg-center bg-cover opacity-25"
+                          style={{ backgroundImage: `url(${bg.src})` }}
+                          title={bg.alt}
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-br from-black/20 to-transparent" />
+                      </>
+                    )}
+
+                    {/* conteúdo por cima */}
+                    <div className="relative">
+                      <div className="p-6 pb-2 flex flex-row items-center justify-between bg-white/70 backdrop-blur-sm">
+                        <h3 className="text-base font-medium">{it.k}</h3>
+                        <ArrowRight className="h-4 w-4 opacity-60" />
+                      </div>
+                      <div className="p-6 pt-0 text-sm text-slate-700 bg-white/60 backdrop-blur-sm">
+                        {it.d}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </CardContent>
         </Card>
@@ -492,6 +524,7 @@ function ConfiguratorPromo({ onClick }: { onClick: () => void }) {
     </section>
   );
 }
+
 
 function ProofSection() {
   return (
